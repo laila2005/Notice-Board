@@ -19,8 +19,6 @@
 | 4 | **Khaled Ahmed** | `240101436` | VM Engineer | **Stage 1 (Virtual Machine):** Ubuntu VM with Nginx reverse proxy, and Stage 4 database VM |
 | 5 | **Mostafa Ehab** | `240103300` | Kubernetes Engineer | **Stage 3 (Kubernetes):** `minikube` Deployment (2 replicas), Service, scaling/self-healing, and Stage 4 YAML |
 
-*Per CET 322 guidelines for a five-member team, Stage 4 integration, Table 7 measurements, and documentation are shared across all members, with the Team Lead coordinating Stage 4.*
-
 ---
 
 ## 2. Problem Statement, Users, and Scope
