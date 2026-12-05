@@ -1,0 +1,24 @@
+# Dependencies
+node_modules/
+npm-debug.log*
+
+# Environment files (never commit real passwords or secrets)
+.env
+.env.*
+!.env.example
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Large VM disk images & ISOs
+*.iso
+*.vdi
+*.vmdk
+*.ova
+*.ovf
+
+# Local planning document (keep outside submission repo)
+Course_Notice_Board_Team_Work_Plan.pdf
