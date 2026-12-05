@@ -9,51 +9,48 @@
 
 ---
 
-## 1. Team & Roles (5 Members)
+## 1. Team Members and Role Assignment
 
-| Member | Student Name | Student ID | Official Role (Table 4) | Primary Stage / Responsibility |
-| :--- | :--- | :--- | :--- | :--- |
-| Member 1 | _[Full Name]_ | _[ID]_ | Team Lead | Plan, weekly meetings, GitHub repo, TA contact & **Stage 4 (Hybrid)** coordination |
-| Member 2 | _[Full Name]_ | _[ID]_ | Application Developer | Core Node.js + Express web app & PostgreSQL schema (used across all 4 stages) |
-| Member 3 | _[Full Name]_ | _[ID]_ | Container Engineer | **Stage 2 (Containers):** `Dockerfile`, app image, Docker network & persistent volume |
-| Member 4 | _[Full Name]_ | _[ID]_ | VM Engineer | **Stage 1 (VM):** Ubuntu VM on VirtualBox + Nginx reverse proxy & Stage 4 VM DB |
-| Member 5 | _[Full Name]_ | _[ID]_ | Kubernetes Engineer | **Stage 3 (Kubernetes):** `minikube` Deployment (2 replicas), Service, self-healing & scaling |
+| # | Student Name | Student ID | Official Role | Primary Responsibilities |
+| :---: | :--- | :---: | :--- | :--- |
+| 1 | **Mahmoud Ehab** | `240102397` | Team Lead | Project plan, meetings, repository management, TA contact, and **Stage 4 (Hybrid)** coordination |
+| 2 | **Laila Mohamed** | `250103991` | Application Developer | Node.js + Express web application and PostgreSQL schema shared across all four stages |
+| 3 | **Judy Adham** | `240100541` | Container Engineer | **Stage 2 (Containers):** `Dockerfile`, app image, Docker network, persistent volume, and backup video |
+| 4 | **Khaled Ahmed** | `240101436` | VM Engineer | **Stage 1 (Virtual Machine):** Ubuntu VM with Nginx reverse proxy, and Stage 4 database VM |
+| 5 | **Mostafa Ehab** | `240103300` | Kubernetes Engineer | **Stage 3 (Kubernetes):** `minikube` Deployment (2 replicas), Service, scaling/self-healing, and Stage 4 YAML |
 
-*Per CET 322 guidelines for a team of five, Stage 4 integration, Table 7 measurements, and documentation duties are shared across all members, with the Team Lead coordinating Stage 4.*
-
----
-
-## 2. Problem, Users & Scope
-
-- **Problem:** Course announcements are scattered across WhatsApp groups and social media, causing students to miss important updates such as lecture changes, assignment deadlines, and exam dates.
-- **Proposed Service:** **Course Notice Board** — a minimal web-based notice board displaying all course announcements in one place, ordered newest first, with a simple form to publish new notices (`title`, `course`, `message`).
-- **Users:**
-  - **Instructors & TAs:** Post course announcements.
-  - **Students:** View all announcements in one place, newest first.
-- **Scope Suited to Five Weeks:** Intentionally minimal (list + add announcements only, using synthetic sample data — no authentication or extra features), so the team focuses on repeatable deployment, persistence verification, self-healing, scaling, and four-way measurements.
+*Per CET 322 guidelines for a five-member team, Stage 4 integration, Table 7 measurements, and documentation are shared across all members, with the Team Lead coordinating Stage 4.*
 
 ---
 
-## 3. The Two Components
+## 2. Problem Statement, Users, and Scope
 
-1. **Web Application (Node.js + Express):** Serves the notice board page (`GET /`), handles announcement submissions (`POST /announcements`), and reads database configuration from environment variables (`DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`) so all four stages run identical code.
-2. **Data Store (PostgreSQL):** Stores announcements in an `announcements` table (`id`, `title`, `course`, `message`, `created_at`), auto-initialized on startup, proving data persistence across container restarts and Pod deletions.
+- **Problem:** Course announcements are frequently scattered across WhatsApp groups and social media, causing students to miss important updates such as lecture changes, assignment deadlines, and exam dates.
+- **Solution & Scope:** **Course Notice Board** is a minimal web service that centralizes all course announcements in one page, ordered newest first, with a form to post new updates (`title`, `course`, and `message`). To suit the five-week schedule, the application is intentionally minimal and uses synthetic sample data only, allowing the team to focus on deployment, persistence, scaling, self-healing, and four-way measurements.
+- **Target Users:** Instructors and Teaching Assistants (post announcements) and Students (view all announcements in one place, newest first).
 
 ---
 
-## 4. Architecture & Four-Way Deployment Plan
+## 3. System Components
+
+1. **Web Application (Node.js + Express):** Listens on port `3000`, serves the announcement feed (`GET /`), and saves new notices (`POST /announcements`). Reads database settings via environment variables (`DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`) so all four deployment models run identical code with zero modifications.
+2. **Data Store (PostgreSQL):** Stores announcements persistently in an `announcements` table (`id`, `title`, `course`, `message`, `created_at`) automatically initialized on startup. Demonstrates data persistence across container restarts and Kubernetes Pod deletions.
+
+---
+
+## 4. System Architecture Sketch and Four-Way Deployment Plan
 
 ```text
-[ Students & Instructors (Browser) ]
-                 |  HTTP (Port 80 / NodePort)
-                 v
+[ Users (Browser): Instructors/TAs & Students ]
+                     |  HTTP (Nginx / K8s Service)
+                     v
 [ Web Application: Node.js + Express (Port 3000) ]
-                 |  SQL / TCP (Port 5432 via DB_HOST)
-                 v
+                     |  SQL / TCP 5432 (via DB_HOST env)
+                     v
 [ Data Store: PostgreSQL (announcements table) ]
 ```
 
-- **Stage 1 — Virtual Machine (Week 10):** Ubuntu Server on VirtualBox running Node.js + PostgreSQL behind an Nginx reverse proxy, accessible from the host browser.
-- **Stage 2 — Containers (Week 10):** App and PostgreSQL running as two Docker containers on a shared Docker network with a named volume for persistent storage.
-- **Stage 3 — Kubernetes (Week 11):** Local `minikube` cluster running a `Deployment` with 2 replicas behind a `Service`, demonstrating self-healing (Pod deletion) and scaling (`2 → 4`).
-- **Stage 4 — Hybrid (Week 12):** PostgreSQL runs on the Stage 1 VM while the containerized app runs on the Stage 3 Kubernetes cluster, connecting over the network using the VM's IP address; data persists when application Pods are deleted.
+- **Stage 1 — Virtual Machine (Week 10):** Ubuntu Server VM on VirtualBox running Node.js and PostgreSQL behind an Nginx reverse proxy, accessible from the host browser.
+- **Stage 2 — Containers (Week 10):** Application and PostgreSQL deployed as two Docker containers on a shared Docker network with a named volume for persistent storage.
+- **Stage 3 — Kubernetes (Week 11):** Local `minikube` cluster running a `Deployment` with 2 replicas behind a `Service`, demonstrating self-healing (Pod deletion) and scaling (2 to 4 replicas).
+- **Stage 4 — Hybrid (Week 12):** PostgreSQL runs on the Stage 1 VM while the containerized app runs on the Stage 3 Kubernetes cluster via the VM IP address; announcements persist after Pod deletion.
